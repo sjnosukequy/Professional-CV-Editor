@@ -1,9 +1,11 @@
 import {
     Document, ImageRun, Paragraph, TextRun, Packer, AlignmentType,
     ExternalHyperlink, BorderStyle, Table,
-    TableRow, TableCell, WidthType, VerticalAlign,
+    TableRow, TableCell, WidthType, VerticalAlign, LevelFormat,
     TabStopPosition, TabStopType, Tab
-} from '../libs/docx.js';
+} from '../../libs/docx.js';
+
+import { Lexer } from "../../libs/marked.js";
 
 const ptToTwip = (pt) => pt * 20;
 const lineHeight = 16
@@ -111,6 +113,183 @@ function renderPersonalInfo2(json, deliminator) {
         personalInfo2String: arrayTemp.join(` ${deliminator} `)
     };
 }
+
+function renderMarkdownRuns(rawText, options = {}) {
+    const tokens = Lexer.lexInline(rawText);
+
+    function renderTokens(tokens, styles = {}) {
+        return tokens.flatMap(token => {
+            switch (token.type) {
+                case "strong":
+                    return renderTokens(token.tokens, {
+                        ...styles,
+                        bold: true
+                    });
+
+                case "em":
+                    return renderTokens(token.tokens, {
+                        ...styles,
+                        italics: true
+                    });
+
+                case "del":
+                    return renderTokens(token.tokens, {
+                        ...styles,
+                        strike: true
+                    });
+
+                case "codespan":
+                    return new TextRun({
+                        ...options,
+                        ...styles,
+                        text: token.text,
+                        font: "Consolas"
+                    });
+
+                case "br":
+                    return new TextRun({
+                        break: 1
+                    });
+
+                default:
+                    return new TextRun({
+                        ...options,
+                        ...styles,
+                        text: token.text ?? token.raw
+                    });
+            }
+        });
+    }
+
+    return renderTokens(tokens);
+}
+
+let listInstance = 0;
+
+function renderMarkdownBlocks(
+    rawText,
+    textOptions = {},
+    paragraphOptions = {}
+) {
+    const tokens = Lexer.lex(rawText);
+    const paragraphs = [];
+
+    function renderList(token, depth = 0) {
+        const level = Math.min(depth, 8);
+        const instance = ++listInstance;
+
+        for (const item of token.items) {
+            let isFirstParagraph = true;
+
+            for (const child of item.tokens) {
+                switch (child.type) {
+                    case "list":
+                        // Recursively render nested lists
+                        renderList(child, depth + 1);
+                        break;
+
+                    case "text":
+                    case "paragraph": {
+                        const children = renderMarkdownRuns(
+                            child.text,
+                            textOptions
+                        );
+
+                        let listOptions = {};
+
+                        if (isFirstParagraph) {
+                            listOptions = token.ordered
+                                ? {
+                                    numbering: {
+                                        reference: "markdown-numbering",
+                                        level,
+                                        instance
+                                    }
+                                }
+                                : {
+                                    bullet: { level }
+                                };
+                        } else {
+                            // Continuation paragraph of a list item
+                            listOptions = {
+                                indent: {
+                                    left: 720 * (level + 1)
+                                }
+                            };
+                        }
+
+                        paragraphs.push(
+                            new Paragraph({
+                                ...paragraphOptions,
+                                ...listOptions,
+                                children
+                            })
+                        );
+
+                        isFirstParagraph = false;
+                        break;
+                    }
+                }
+            }
+        }
+    }
+
+    for (const token of tokens) {
+        switch (token.type) {
+            case "list":
+                renderList(token);
+                break;
+
+            case "paragraph":
+            case "text":
+                paragraphs.push(
+                    new Paragraph({
+                        ...paragraphOptions,
+                        children: renderMarkdownRuns(
+                            token.text,
+                            textOptions
+                        )
+                    })
+                );
+                break;
+
+            case "space":
+                break;
+
+            default:
+                paragraphs.push(
+                    new Paragraph({
+                        ...paragraphOptions,
+                        children: renderMarkdownRuns(
+                            token.raw,
+                            textOptions
+                        )
+                    })
+                );
+                break;
+        }
+    }
+
+    return paragraphs;
+}
+
+const markdownNumbering = {
+    reference: "markdown-numbering",
+    levels: Array.from({ length: 9 }, (_, level) => ({
+        level,
+        format: LevelFormat.DECIMAL,
+        text: `%${level + 1}.`,
+        alignment: AlignmentType.LEFT,
+        style: {
+            paragraph: {
+                indent: {
+                    left: 720 * (level + 1),
+                    hanging: 360
+                }
+            }
+        }
+    }))
+};
 
 
 function jsonReader(json) {
@@ -324,7 +503,7 @@ function jsonReader(json) {
                         array.push(new TextRun({ text: temp, bold: true }))
                     }
                     if (description)
-                        array.push(new TextRun({ text: description }))
+                        array.push(...renderMarkdownRuns(description))
                     return array
                 }
 
@@ -439,13 +618,11 @@ function jsonReader(json) {
                     if (company || location) array.push(renderComp(company, location))
                     bullets.forEach(bullet => {
                         array.push(
-                            new Paragraph({
-                                text: bullet,
-                                bullet: { level: 0 },
+                            ...renderMarkdownBlocks(bullet, {}, {
                                 spacing: {
                                     line: ptToTwip(lineHeight + padding), // 16pt line height 
                                     lineRule: "exact", // force exact height 
-                                },
+                                }
                             })
                         )
                     })
@@ -538,13 +715,11 @@ function jsonReader(json) {
 
                     bullets.forEach(bullet => {
                         array.push(
-                            new Paragraph({
-                                text: bullet,
-                                bullet: { level: 0 },
+                             ...renderMarkdownBlocks(bullet, {}, {
                                 spacing: {
                                     line: ptToTwip(lineHeight + padding), // 16pt line height 
                                     lineRule: "exact", // force exact height 
-                                },
+                                }
                             })
                         )
                     })
@@ -748,6 +923,11 @@ function jsonReader(json) {
 export function generateDocx(json, save = false) {
     const children = jsonReader(json)
     const doc = new Document({
+        numbering: {
+            config: [
+                markdownNumbering
+            ]
+        },
         sections: [{
             properties: {
                 page: {
