@@ -1,2 +1,4 @@
 key.txt
 example_res.json
+node_modules/
+dist/

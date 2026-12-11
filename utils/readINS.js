@@ -1,14 +1,20 @@
-export async function readINS() {
-    try {
-        let INSprompt = await fetch("instruction.txt").then((response) =>
-            response.text()
-        );
-        console.log("fetch INSprompt successfully");
-        return INSprompt
+let instructionsPromise;
+
+export function readINS() {
+    if (!instructionsPromise) {
+        instructionsPromise = fetch(new URL("../instruction.txt", import.meta.url))
+            .then((response) => {
+                if (!response.ok) throw new Error(`Instruction request failed (${response.status}).`);
+                return response.text();
+            })
+            .then((text) => {
+                if (!text.trim()) throw new Error("AI instructions are empty.");
+                return text;
+            })
+            .catch((error) => {
+                instructionsPromise = undefined;
+                throw error;
+            });
     }
-    catch (e) {
-        console.warn("fetch INSprompt failed");
-        console.warn(e)
-        return ''
-    }
+    return instructionsPromise;
 }

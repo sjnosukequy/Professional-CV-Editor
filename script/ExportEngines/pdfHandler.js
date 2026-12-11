@@ -1,16 +1,6 @@
 import { jsPDF } from "../../libs/jspdf.js";
 import { MdTextRender } from '../../libs/jspdf-md-renderer.js'
 
-// fonts for different languages
-import RegJap from '../../fonts/NotoSansJP-Regular-normal.js';
-import Boldjap from '../../fonts/NotoSansJP-Bold-normal.js';
-import KrRegular from '../../fonts/NotoSansKR-Regular-normal.js';
-import KrBold from '../../fonts/NotoSansKR-Bold-normal.js';
-import RegCN from '../../fonts/NotoSansSC-Regular-normal.js';
-import BoldCN from '../../fonts/NotoSansSC-Bold-normal.js';
-import RegEn from '../../fonts/EBGaramond-Regular-normal.js';
-import BoldEn from '../../fonts/EBGaramond-Bold-normal.js';
-
 import {
     addImageToPDF,
     getImageBottomPosition,
@@ -80,20 +70,30 @@ export async function generatePDF(obj, save = false) {
     );
     // const obj = getObject()
 
-    const language = document.getElementById("language").value;
-    if (language == "Japanese") {
-        doc.addFileToVFS("NotoSans-normal.ttf", RegJap);
-        doc.addFileToVFS("NotoSans-bold.ttf", Boldjap);
-    } else if (language == "Korean") {
-        doc.addFileToVFS("NotoSans-normal.ttf", KrRegular);
-        doc.addFileToVFS("NotoSans-bold.ttf", KrBold);
-    } else if (language == "Chinese") {
-        doc.addFileToVFS("NotoSans-normal.ttf", RegCN);
-        doc.addFileToVFS("NotoSans-bold.ttf", BoldCN);
+    let fonts;
+    if (obj.language === "Japanese") {
+        fonts = await Promise.all([
+            import("../../fonts/NotoSansJP-Regular-normal.js"),
+            import("../../fonts/NotoSansJP-Bold-normal.js"),
+        ]);
+    } else if (obj.language === "Korean") {
+        fonts = await Promise.all([
+            import("../../fonts/NotoSansKR-Regular-normal.js"),
+            import("../../fonts/NotoSansKR-Bold-normal.js"),
+        ]);
+    } else if (obj.language === "Chinese") {
+        fonts = await Promise.all([
+            import("../../fonts/NotoSansSC-Regular-normal.js"),
+            import("../../fonts/NotoSansSC-Bold-normal.js"),
+        ]);
     } else {
-        doc.addFileToVFS("NotoSans-normal.ttf", RegEn);
-        doc.addFileToVFS("NotoSans-bold.ttf", BoldEn);
+        fonts = await Promise.all([
+            import("../../fonts/calibri-normal.js"),
+            import("../../fonts/calibri-bold.js"),
+        ]);
     }
+    doc.addFileToVFS("NotoSans-normal.ttf", fonts[0].default);
+    doc.addFileToVFS("NotoSans-bold.ttf", fonts[1].default);
     doc.addFont("NotoSans-normal.ttf", "NotoSans", "normal");
     doc.addFont("NotoSans-bold.ttf", "NotoSans", "bold");
 
@@ -203,7 +203,7 @@ export async function generatePDF(obj, save = false) {
     let headerStartY = y; // Save starting position for header
 
     // Use ImageHandler module to add image to PDF
-    const imageInfo = addImageToPDF(doc, marginLeft, y);
+    const imageInfo = addImageToPDF(doc, marginLeft, y, obj.profileImage || null, obj.profileImageType || null);
     const imageWidth = imageInfo.width;
     const imageHeight = imageInfo.height;
     const ImageMarginRight = marginLeft + imageWidth + padding + lineHeight / 2; // Margin after image
@@ -214,7 +214,7 @@ export async function generatePDF(obj, save = false) {
 
 
 
-    if (hasImage()) {
+    if (hasImage(obj.profileImage || null)) {
         // Personal Information 
         const name = obj.name || "Your Name";
         const objName = await renderMd(doc, `**${name}**`, ImageMarginRight, y, 480, 16)
@@ -328,11 +328,12 @@ export async function generatePDF(obj, save = false) {
     }
 
     // Set y position to continue below the header (image + personal info)
-    if (hasImage()) {
+    if (hasImage(obj.profileImage || null)) {
         const imageBottom = getImageBottomPosition(
             headerStartY,
             imageHeight,
-            lineHeight + padding
+            lineHeight + padding,
+            obj.profileImage || null
         );
         console.log("imageBottom", imageBottom, "|", personalInfoY);
         y = Math.max(personalInfoY, imageBottom);
@@ -615,9 +616,20 @@ export async function generatePDF(obj, save = false) {
         }
     }
 
-    document
-        .querySelector("#pdf-embed")
-        .setAttribute("data", doc.output("bloburl"));
+    const embed = document.querySelector("#pdf-embed");
+    const oldUrl = embed.getAttribute("data");
+    const previewUrl = doc.output("bloburl").toString();
+    embed.setAttribute("data", previewUrl);
+    const previewLink = document.querySelector("#open-pdf-preview");
+    if (previewLink) {
+        previewLink.href = previewUrl;
+        previewLink.hidden = false;
+    }
+    const fallbackPreview = document.querySelector("#cv-preview-fallback");
+    if (fallbackPreview) {
+        fallbackPreview.hidden = true;
+    }
+    if (oldUrl && oldUrl.startsWith("blob:")) URL.revokeObjectURL(oldUrl);
     if (save) {
         const saveName = prompt("Enter a name for your save file");
         doc.save(`${saveName ? saveName : "resume"}.pdf`);

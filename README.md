@@ -2,6 +2,28 @@
 
 Professional-CV-Editor is a powerful tool designed to help engineering professionals create, edit, and perfect their resumes. Whether you're looking for manual customization or want to leverage AI-driven assistance, this application has you covered.
 
+## Design experiments
+
+Open `index-1.html` for **Flat Design**, `index-2.html` for
+**Playful Geometric**, or `index-3.html` for the Stripe-inspired
+**Rationed Aurora Light**, based on the design systems in `.agents/prompts`.
+All three use **daisyUI 5** and **Tailwind CSS 4** via CDN (internet access is required
+for these libraries and the fonts). The original `index.html` is unchanged.
+
+These standalone design prototypes include six editable CV sections, live
+preview, explicit browser-local draft saving shared between designs, JSON
+export, and **Print / PDF** (choose “Save as PDF” in the print dialog).
+Serve the repository with a local web server for reliable shared browser
+storage. Each prototype supports one experience, education, and project
+entry; use the original editor for multiple entries, AI, and DOCX export.
+Only explicitly saved edits survive a reload or a switch between designs.
+The sample CV is fictional. No CV data is sent to an AI service.
+
+The Aurora design uses Inter at weight 300 as an available alternative to the
+prompt's Söhne font (not bundled in this repository), with Source Code Pro for
+technical labels. Its gradient is confined to the hero's right-hand ribbon;
+the editor remains white-dominant with violet controls and hairline dividers.
+
 ## Key Features
 
 - **Create Professional Engineering Resumes**  

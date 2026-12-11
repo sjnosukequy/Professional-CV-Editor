@@ -1,8 +1,42 @@
-a {
+/* a {
     color: red !important;
     text-decoration: underline !important;
 }
 
 * {
     font-family: "Noto Sans", sans-serif;
+} */
+
+svg {
+    width: 1em;
+    height: 1em;
+    vertical-align: middle;
+}
+
+svg.textColor {
+    width: 1em;
+    height: 1em;
+    vertical-align: middle;
+    fill: currentColor;
+}
+
+svg.textColor g, 
+svg.textColor path {
+    fill: currentColor;
+}
+
+.flex-1 {
+    flex: 1;
+}
+
+.hover-white:hover {
+    color: white !important;
+}
+
+/* .text-white {
+    color: white !important;
+} */
+
+.delete-btn, .btn-success, .btn-info, .btn-error {
+    color: white !important;
 }

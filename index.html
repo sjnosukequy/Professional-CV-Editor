@@ -1,311 +1,272 @@
 <!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>CV Editor</title>
-    <link rel="icon" type="image/x-icon" href="./assets/icon.svg" />
-    <link rel="stylesheet" href="./style/daisy.css" />
-    <script src="./script/tailwinds.js"></script>
-    <link rel="stylesheet" href="./style/style.css" />
-    <link rel="stylesheet" href="./style/theme.css" />
-    <script src="./libs/fileSaver.js"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,100..900;1,100..900&display=swap"
-      rel="stylesheet"
-    />
-  </head>
+<html lang="en" data-theme="light">
 
-  <body class="bg-base-100 p-8" data-theme="light">
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 overflow-hidden">
-      <!-- Input Form -->
-      <!-- name of each tab group should be unique -->
-      <div class="h-[calc(100vh-64px)] flex flex-col bg-base-200 p-6 rounded-lg shadow-md">
-        <div class="flex flex-row gap-5">
-          <div class="tabs tabs-box mb-3 shadow-none">
-            <input type="radio" name="my_tabs" class="tab" aria-label="CV Editor" checked="checked" />
-            <input type="radio" name="my_tabs" class="tab" aria-label="AI" />
-            <input type="radio" name="my_tabs" class="tab" aria-label="Your own AI" />
-          </div>
-          <select id="language" class="select mt-1">
-            <option selected>English</option>
-            <option>Vietnamese</option>
-            <option>Japanese</option>
-            <option>Korean</option>
-            <option>Chinese</option>
-            <option>Spanish</option>
-            <option>Portuguese</option>
-            <option>French</option>
-            <option>German</option>
-            <option>Russian</option>
-            <option>Italian</option>
-          </select>
-        </div>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CV Studio — CV Editor</title>
+  <link rel="icon" href="./assets/icon.svg" />
+  <link rel="stylesheet" href="./style/daisy.css" />
+  <link rel="stylesheet" href="./style/style.css" />
+  <!-- <script src="./script/tailwinds.js"></script> -->
+  <link rel="stylesheet" href="./style/flat-editor.css" />
+  <script src="./script/main.js" type="module"></script>
+</head>
 
-        <div id="cv-editor" class="flex-1 overflow-auto px-5">
-          <h2 class="text-2xl font-bold mb-6">CV Information</h2>
+<body class="flat-editor">
+  <header class="app-header">
+    <nav class="workspace-tabs tabs tabs-box" aria-label="Documents">
+      <button type="button" class="btn workspace-tab" data-workspace="cv" aria-current="page">CV editor</button>
+      <button type="button" class="btn workspace-tab" data-workspace="letter">Cover letter</button>
+    </nav>
+    <div class="header-actions">
+      <label class="import-button btn" for="input">Import JSON<input type="file" id="input"
+          accept=".json,application/json" /></label>
+      <details class="dropdown dropdown-end export-menu">
+        <summary class="btn btn-primary">Download <i class="icon-down-chevron text-white font-sm textColor"></i>
+        </summary>
+        <ul class="dropdown-content menu">
+          <li><button type="button" id="download-pdf-btn">CV as PDF <span>.pdf</span></button></li>
+          <li><button type="button" id="download-docx-btn">CV as Word <span>.docx</span></button></li>
+          <li><button type="button" id="download-json-btn">Save CV &amp; letter <span>.json</span></button></li>
+        </ul>
+      </details>
+    </div>
+  </header>
+  <p class="err import-error" role="alert"></p>
 
-          <!-- Personal Information -->
-          <section class="mb-8">
-            <h3 class="text-xl font-semibold mb-4">Personal Information</h3>
-            <div class="space-y-4">
-              <input type="text" id="name" placeholder="Full Name" class="w-full p-2 border rounded" />
-              <input type="email" id="email" placeholder="Email" class="w-full p-2 border rounded" />
-              <input type="text" id="location" placeholder="Location (optional)" class="w-full p-2 border rounded" />
-               <input type="text" id="phone" placeholder="Phone Number" class="w-full p-2 border rounded" />
-              <div class="flex flex-row gap-4">
-                 <input type="text" id="github_placeholder" placeholder="GitHub placeholder (optional)" class="w-full p-2 border rounded" />
-                 <input type="text" id="github" placeholder="GitHub URL (optional)" class="w-full p-2 border rounded" />
-              </div>
-             <div class="flex flex-row gap-4">
-                  <input type="text" id="website_placeholder" placeholder="Website placeholder (optional)" class="w-full p-2 border rounded" />
-                  <input type="text" id="website" placeholder="Personal Website (optional)" class="w-full p-2 border rounded" />
-             </div>
-                           <div class="flex flex-row gap-4">
-                <input type="text" id="linkedin_placeholder" placeholder="Linkedin placeholder (optional)" class="w-full p-2 border rounded" />
-                <input type="text" id="linkedin" placeholder="LinkedIn URL (optional)" class="w-full p-2 border rounded" />
-              </div> 
-
-              
-              <!-- Profile Picture Upload -->
-              <div class="space-y-2">
-                <label class="block text-sm font-medium">Profile Picture (optional)</label>
-                <div class="flex items-center space-x-4">
-                  <label class="btn btn-primary cursor-pointer">
-                    Choose Image
-                    <input type="file" id="profile-image" accept="image/*" class="hidden" />
-                  </label>
-                  <button id="remove-image" class="btn btn-error text-white hidden">
-                    Remove
-                  </button>
-                </div>
-                <div id="image-preview" class="hidden mt-2">
-                  <img id="preview-img" src="" alt="Profile Preview" class="w-24 h-24 object-cover rounded border" />
-                  <p id="image-name" class="text-sm text-gray-600 mt-1"></p>
-                </div>
-              </div>
-
-              <div class="space-y-2">
-                <fieldset class="fieldset">
-                  <legend class="text-[14px]">Save a Personal Profile</legend>
-                  <select class="select" id="profile-select">
-                    <option disabled selected value="-1">Pick a saved profile</option>
-                  </select>
-                  <span class="label" id="profile-label">We just load the Personal Profile -> The rest below will be the same</span>
-                </fieldset>
-                <div class="flex flex-row gap-4 overflow-x-auto">
-                  <button class="btn btn-soft btn-primary" id="save-profile">Save Personal Profile</button>
-                  <button class="btn btn-soft btn-secondary" id="load-profile">Load Personal Profile</button>
-                  <button class="btn btn-soft btn-error" id="delete-profile">Delete Personal Profile</button>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          <!-- Summary -->
-          <section class="mb-8">
-            <h3 class="text-xl font-semibold mb-4">Professional Summary</h3>
-            <textarea id="summary" placeholder="Tailored summary (2-3 sentences)" class="w-full p-2 border rounded h-32"></textarea>
-          </section>
-
-          <!-- Skills -->
-          <section class="mb-8">
-            <h3 class="text-xl font-semibold mb-4">Skills</h3>
-            <div id="skills-fields">
-              <div class="skills-entry space-y-4">
-                <input type="text" placeholder="Skill Name" class="w-full p-2 border rounded" />
-                <textarea placeholder="Description" class="w-full p-2 border rounded"></textarea>
-                <button class="delete-btn btn btn-error text-white px-2 py-1 rounded mt-2" data-container="skills-fields">
-                  Delete
-                </button>
-              </div>
-            </div>
-            <button id="add-skill-btn" class="mt-4 btn btn-info text-white px-4 py-2 rounded">Add Skills</button>
-          </section>
-
-          <!-- Experience -->
-          <section class="mb-8">
-            <h3 class="text-xl font-semibold mb-4">Experience</h3>
-            <div id="experience-fields" class="space-y-4">
-              <div class="experience-entry">
-                <input type="text" placeholder="Position" class="w-full p-2 border rounded" />
-                <input type="text" placeholder="Company" class="w-full p-2 border rounded mt-2" />
-                <input type="text" placeholder="Location (optional)" class="w-full p-2 border rounded mt-2" />
-                <input type="text" placeholder="Dates" class="w-full p-2 border rounded mt-2" />
-                <textarea placeholder="Bullet points (one per line)"
-                  class="w-full p-2 border rounded mt-2 h-24"></textarea>
-                <button class="delete-btn btn-error text-white px-2 py-1 rounded mt-2 btn" data-container="experience-fields">
-                  Delete
-                </button>
-              </div>
-            </div>
-            <button id="add-experience-btn" class="mt-4 btn-info btn text-white px-4 py-2 rounded">Add
-              Experience</button>
-          </section>
-
-          <!-- Projects -->
-          <section class="mb-8">
-            <h3 class="text-xl font-semibold mb-4">Projects</h3>
-            <div id="project-fields" class="space-y-4">
-              <div class="project-entry">
-                <input type="text" placeholder="Project Name" class="w-full p-2 border rounded" />
-                <input type="text" placeholder="Link (optional)" class="w-full p-2 border rounded mt-2" />
-                <textarea placeholder="Bullet points (one per line)"
-                  class="w-full p-2 border rounded mt-2 h-24"></textarea>
-                <button class="delete-btn btn btn-error text-white px-2 py-1 rounded mt-2" data-container="project-fields">
-                  Delete
-                </button>
-              </div>
-            </div>
-            <button id="add-project-btn" class="mt-4 btn btn-info text-white px-4 py-2 rounded">Add Project</button>
-          </section>
-
-          <!-- Education -->
-          <section class="mb-8">
-            <h3 class="text-xl font-semibold mb-4">Education</h3>
-            <div id="education-fields">
-              <div class="education-entry space-y-4">
-                <input type="text" placeholder="University" class="w-full p-2 border rounded" />
-                <input type="text" placeholder="Degree" class="w-full p-2 border rounded" />
-                <input type="text" placeholder="GPA (optional)" class="w-full p-2 border rounded" />
-                <input type="text" placeholder="Graduation Date" class="w-full p-2 border rounded" />
-                <button class="delete-btn btn btn-error text-white px-2 py-1 rounded mt-2" data-container="education-fields">
-                  Delete
-                </button>
-              </div>
-            </div>
-            <button id="add-education-btn" class="mt-4 btn btn-info text-white px-4 py-2 rounded">Add Education</button>
-          </section>
-
-          <!-- Certifications -->
-          <section class="mb-8">
-            <h3 class="text-xl font-semibold mb-4">Certifications</h3>
-            <div id="certificate-fields">
-              <div class="certificate-entry space-y-4">
-                <input type="text" placeholder="Certification Name" class="w-full p-2 border rounded" />
-                <input type="text" placeholder="Issuer/Description" class="w-full p-2 border rounded" />
-                <input type="text" placeholder="Certification Date" class="w-full p-2 border rounded" />
-                <button class="delete-btn btn btn-error text-white px-2 py-1 rounded mt-2" data-container="certificate-fields">
-                  Delete
-                </button>
-              </div>
-            </div>
-            <button id="add-certificate-btn" class="mt-4 btn btn-info text-white px-4 py-2 rounded">Add Certification</button>
-          </section>
-
-        </div>
-
-        <div id="ai-editor" class="flex-1 overflow-auto px-5 hidden">
-          <h2 class="text-2xl font-bold mb-6">AI Editor</h2>
-          <h3 class="text-xl font-semibold mb-2">Gemini API Key</h3>
-          <div class="mb-4">
-            <div class="flex flex-row gap-2">
-              <!-- <div class="join w-full">
-
-              </div> -->
-              <label class="input w-full">
-                <input type="text" id="api-key" placeholder="Enter your Gemini API Key" />
-                <div id="api-eye-div" class="h-full flex items-center cursor-pointer"></div>
-              </label>
-              <button id="save-api-key" class="btn btn-info text-white px-4 py-2 rounded">Save API Key</button>
-            </div>
-            <span class="label text-sm" id="api-label">Your API key is stored in your browser's local storage not the cloud! </span>
-          </div>
-
-          <h3 class="text-xl font-semibold mb-2">Job Description</h3>
-          <textarea id="JD" placeholder="Job Description" class="w-full p-3 border rounded mb-2 h-24"></textarea>
-          <h3 class="text-xl font-semibold mb-2">Yourself</h3>
-          <textarea id="yourself" placeholder="Describe Yourself" class="w-full p-3 border rounded mb-2 h-24"></textarea>
-          <div class="flex flex-row gap-5 mb-4">
-            <div class="relative">
-              <div id="AiLoader" class="loader hidden absolute inset-0 z-50 bg-blue-50 items-center justify-center">
-                <span class="loading loading-spinner loading-lg text-blue-500"></span>
-              </div>
-              <button id="generate-ai-btn" class="btn bg-blue-50 text-blue-500">AI Generation</button>
-            </div>
-          </div>
-          <!-- <select class="select mt-5" id="ai-select">
-          <option disabled selected value="">Pick a model if not will be default</option>
-        </select> -->
-          <p id="AI-error" class="text-red-500"></p>
-        </div>
-
-        <div id="your-own-ai" class="flex-1 overflow-auto px-5 hidden">
-          <h2 class="text-2xl font-bold mb-6">Prompt helper (for AI tools)</h2>
-          <div class="space-y-3 text-sm">
-              <p>
-                Use this prompt in your AI tool (ChatGPT, Gemini, etc.). It should reply with a single JSON code block
-                that you can paste back into this editor.
-              </p>
-              <textarea id="prompt-template" class="w-full font-mono text-xs textarea textarea-bordered" rows="8"
-                readonly></textarea>
-              <button id="copy-prompt-btn" class="btn btn-sm btn-outline">
-                Copy prompt
-              </button>
-
-              <div class="mt-2 space-y-2">
-                <label for="json-input" class="block font-medium">Paste CV JSON from AI
-                  (or other tools)</label>
-                <textarea id="json-input" class="w-full font-mono text-xs textarea textarea-bordered" rows="6"
-                  placeholder="{ &quot;cv&quot;: { ... }, &quot;coverLetter&quot;: { ... } }"></textarea>
-                <div class="flex gap-2 flex-col">
-                  <button id="load-json-text-btn" class="btn btn-primary">
-                    Load CV from JSON
-                  </button>
-                  <span class="text-xs text-error" id="json-text-error"></span>
-                </div>
-              </div>
-            </div>
-
-        </div>
+  <main class="app-shell">
+    <aside class="app-sidebar" id="cv-sidebar">
+      <div class="sidebar-title"><span>CV WORKSPACE</span>
+        <h2>Build your CV.</h2>
+        <p>Edit your details, then update the preview when you're ready.</p>
       </div>
+      <nav aria-label="CV sections">
+        <ul class="menu section-menu">
+          <li><a href="#personal-section"><span>01</span> Personal details</a></li>
+          <li><a href="#summary-section"><span>02</span> Summary</a></li>
+          <li><a href="#skills-section"><span>03</span> Skills</a></li>
+          <li><a href="#experience-section"><span>04</span> Experience</a></li>
+          <li><a href="#projects-section"><span>05</span> Projects</a></li>
+          <li><a href="#education-section"><span>06</span> Education</a></li>
+          <li><a href="#certificates-section"><span>07</span> Certifications</a></li>
+        </ul>
+      </nav>
+      <!-- <p class="sidebar-note">Your CV is edited in your browser. Export a JSON file to save your work.</p> -->
+    </aside>
 
-      <!-- CV Preview -->
-      <div class="bg-base-200 p-6 rounded-lg shadow-md overflow-auto flex flex-col h-[calc(100vh-64px)] gap-5 transition-all">
-        <div id="cv-preview" class="display-none">
-          <!-- Preview content will be generated here -->
-        </div>
-        <object class="w-full h-full m-0 p-0 flex-1 transition-all min-h-[280px]" id="pdf-embed" type="application/pdf"></object>
-
-        <div class="collapse collapse-arrow bg-base-100 border-base-300 border transition-all">
-          <input type="checkbox" />
-          <div class="collapse-title font-semibold">Cover Letter</div>
-          <div class="collapse-content text-sm">
-            <textarea
-            style="resize: none;"
-            id="Cover-letter"
-            placeholder="Cover Letter will be generated here"
-            class="w-full p-3 border rounded mb-2 h-24"
-          ></textarea>
-          </div>
-        </div>
-
-        <div class="flex flex-row gap-5 flex-wrap">
-          <button id="update-btn" class="btn bg-emerald-50 text-emerald-500">Update</button>
-          <button id="download-json-btn" class="btn bg-orange-50 text-orange-500">Save File</button>
-          <fieldset class="">
-            <div class="flex flex-row gap-1">
-              <label class="fieldset-label btn bg-yellow-50 text-yellow-500 relative">
-                Load File
-                <input type="file" class="file-input file-input-warning opacity-0 absolute inset-0" id="input"
-                  accept=".json" />
-              </label>
-              <label class="fieldset-label err text-error"></label>
+    <div class="workspace" id="cv-workspace">
+      <div class="workspace-grid">
+        <section class="editor-panel" aria-label="CV editing tools">
+          <div class="editor-toolbar">
+            <div class="tabs tabs-box editor-tabs" role="tablist" aria-label="Editor mode">
+              <input type="radio" name="my_tabs" class="tab" aria-label="CV Editor" checked />
+              <!-- <input type="radio" name="my_tabs" class="tab" aria-label="AI" /> -->
+              <input type="radio" name="my_tabs" class="tab" aria-label="Your own AI" />
             </div>
-          </fieldset>
-        </div>
-        <div class="flex flex-row gap-5 flex-wrap">
-          <button id="download-pdf-btn" class="btn bg-blue-50 text-blue-500">Download PDF</button>
-          <button id="download-docx-btn" class="btn bg-blue-50 text-blue-500">Download DOCX</button>
-        </div>
+            <label class="language-label">Language<select id="language" class="select">
+                <option>English</option>
+                <option>Vietnamese</option>
+                <option>Japanese</option>
+                <option>Korean</option>
+                <option>Chinese</option>
+                <option>Spanish</option>
+                <option>Portuguese</option>
+                <option>French</option>
+                <option>German</option>
+                <option>Russian</option>
+                <option>Italian</option>
+              </select></label>
+          </div>
+          <div id="cv-editor" class="editor-content">
+            <section id="personal-section" class="form-section">
+              <div class="section-heading"><span>01 / THE BASICS</span>
+                <h2>Personal details</h2>
+                <p>How can a future employer reach you?</p>
+              </div>
+              <div class="field-grid">
+                <label>Full name<input type="text" id="name" placeholder="Full name" /></label>
+                <label>Email<input type="email" id="email" placeholder="Email" /></label>
+                <label>Phone<input type="tel" id="phone" placeholder="Phone number" /></label>
+                <label>Location <span>(optional)</span><input type="text" id="location"
+                    placeholder="Location" /></label>
+                <label>GitHub display text <span>(optional)</span><input type="text" id="github_placeholder"
+                    placeholder="GitHub display text" /></label>
+                <label>GitHub URL <span>(optional)</span><input type="text" id="github"
+                    placeholder="GitHub URL" /></label>
+                <label>Website display text <span>(optional)</span><input type="text" id="website_placeholder"
+                    placeholder="Website display text" /></label>
+                <label>Website URL <span>(optional)</span><input type="text" id="website"
+                    placeholder="Personal website" /></label>
+                <label>LinkedIn display text <span>(optional)</span><input type="text" id="linkedin_placeholder"
+                    placeholder="LinkedIn display text" /></label>
+                <label>LinkedIn URL <span>(optional)</span><input type="text" id="linkedin"
+                    placeholder="LinkedIn URL" /></label>
+              </div>
+              <div class="profile-tools">
+                <h3>Profile picture <span>(optional)</span></h3>
+                <div class="inline-actions"><label class="btn file-button">Choose image<input type="file"
+                      id="profile-image" accept="image/*" /></label><button type="button" id="remove-image"
+                    class="btn hidden">Remove</button></div>
+                <div id="image-preview" class="image-preview hidden"><img id="preview-img" alt="Profile preview" />
+                  <p id="image-name"></p>
+                </div>
+              </div>
+              <div class="profile-tools">
+                <h3>Saved personal profiles</h3>
+                <p>Save or load contact details without changing the rest of your CV.</p>
+                <label class="profile-select-label" for="profile-select">Profile slot</label>
+                <select class="select" id="profile-select">
+                  <option disabled selected value="-1">Pick a profile slot</option>
+                </select>
+                <p id="profile-label" role="status">Choose a slot to save, load, or delete a profile.</p>
+                <div class="inline-actions"><button type="button" class="btn btn-success text-white" id="save-profile">Save
+                    profile</button><button type="button" class="btn btn-info text-white" id="load-profile">Load
+                    profile</button><button type="button" class="btn btn-error text-white" id="delete-profile">Delete
+                    profile</button></div>
+              </div>
+            </section>
+            <section id="summary-section" class="form-section">
+              <div class="section-heading"><span>02 / OVERVIEW</span>
+                <h2>Professional summary</h2>
+                <p>A brief introduction to your experience and strengths.</p>
+              </div><label class="field-label" for="summary">Summary</label><textarea id="summary"
+                placeholder="Tailored summary (2–3 sentences)"></textarea>
+            </section>
+            <section id="skills-section" class="form-section">
+              <div class="section-heading"><span>03 / EXPERTISE</span>
+                <h2>Skills</h2>
+              </div>
+              <div id="skills-fields">
+                <div class="skills-entry entry"><input type="text" placeholder="Skill Name"
+                    aria-label="Skill name" /><textarea placeholder="Description"
+                    aria-label="Skill description"></textarea><button type="button" class="delete-btn btn btn-error"
+                    data-container="skills-fields">Delete</button></div>
+              </div><button type="button" id="add-skill-btn" class="btn btn-success add-button">+ Add skill</button>
+            </section>
+            <section id="experience-section" class="form-section">
+              <div class="section-heading"><span>04 / YOUR WORK</span>
+                <h2>Experience</h2>
+              </div>
+              <div id="experience-fields">
+                <div class="experience-entry entry"><input type="text" placeholder="Position"
+                    aria-label="Position" /><input type="text" placeholder="Company" aria-label="Company" /><input
+                    type="text" placeholder="Location (optional)" aria-label="Experience location" /><input type="text"
+                    placeholder="Dates" aria-label="Experience dates" /><textarea
+                    placeholder="Bullet points (one per line)" aria-label="Experience bullet points"></textarea><button
+                    type="button" class="delete-btn btn btn-error" data-container="experience-fields">Delete</button>
+                </div>
+              </div><button type="button" id="add-experience-btn" class="btn btn-success add-button">+ Add
+                experience</button>
+            </section>
+            <section id="projects-section" class="form-section">
+              <div class="section-heading"><span>05 / SELECTED WORK</span>
+                <h2>Projects</h2>
+              </div>
+              <div id="project-fields">
+                <div class="project-entry entry"><input type="text" placeholder="Project Name"
+                    aria-label="Project name" /><input type="text" placeholder="Link (optional)"
+                    aria-label="Project link" /><textarea placeholder="Bullet points (one per line)"
+                    aria-label="Project bullet points"></textarea><button type="button" class="delete-btn btn btn-error"
+                    data-container="project-fields">Delete</button></div>
+              </div><button type="button" id="add-project-btn" class="btn btn-success add-button">+ Add project</button>
+            </section>
+            <section id="education-section" class="form-section">
+              <div class="section-heading"><span>06 / EDUCATION</span>
+                <h2>Education</h2>
+              </div>
+              <div id="education-fields">
+                <div class="education-entry entry"><input type="text" placeholder="University"
+                    aria-label="University" /><input type="text" placeholder="Degree" aria-label="Degree" /><input
+                    type="text" placeholder="GPA (optional)" aria-label="GPA" /><input type="text"
+                    placeholder="Graduation Date" aria-label="Graduation date" /><button type="button"
+                    class="delete-btn btn btn-error" data-container="education-fields">Delete</button></div>
+              </div><button type="button" id="add-education-btn" class="btn btn-success add-button">+ Add
+                education</button>
+            </section>
+            <section id="certificates-section" class="form-section">
+              <div class="section-heading"><span>07 / CREDENTIALS</span>
+                <h2>Certifications</h2>
+              </div>
+              <div id="certificate-fields">
+                <div class="certificate-entry entry"><input type="text" placeholder="Certification Name"
+                    aria-label="Certification name" /><input type="text" placeholder="Issuer/Description"
+                    aria-label="Certification issuer" /><input type="text" placeholder="Certification Date"
+                    aria-label="Certification date" /><button type="button" class="delete-btn btn btn-error"
+                    data-container="certificate-fields">Delete</button></div>
+              </div><button type="button" id="add-certificate-btn" class="btn btn-success add-button">+ Add
+                certification</button>
+            </section>
+          </div>
+          <div id="your-own-ai" class="editor-content hidden">
+            <div class="section-heading"><span>PROMPT HELPER</span>
+              <h2>Use your own AI</h2>
+              <p>Copy this prompt into your preferred AI tool, then paste the JSON response below.</p>
+            </div>
+            <label class="field-label" for="prompt-template">Prompt</label>
+            <textarea id="prompt-template" rows="8" readonly></textarea>
+            <p id="prompt-status" role="status"></p>
+            <button type="button" id="retry-prompt-btn" style="margin-top: 1rem;" class="btn" hidden>Retry loading prompt</button>
+            <button type="button" id="copy-prompt-btn" style="margin-top: 1rem;" class="btn btn-secondary btn-soft hover-white" disabled>Copy prompt</button>
+            <label class="field-label" for="json-input">Paste CV JSON</label>
+            <textarea id="json-input" rows="8" placeholder='{ "cv": { ... }, "coverLetter": { ... } }'>
+            </textarea>
+            <button type="button" id="load-json-text-btn" style="margin-top: 1rem;" class="btn btn-primary mt-2">Load CV from JSON</button>
+            <p id="json-text-error" role="status"></p>
+          </div>
+        </section>
+        <section class="preview-panel" aria-labelledby="preview-title">
+          <div class="preview-header">
+            <div><span class="eyebrow">YOUR DOCUMENT</span>
+              <h2 id="preview-title">CV preview</h2>
+            </div><span class="badge">PDF PREVIEW</span>
+          </div>
+          <!-- <p class="preview-help">Select Update preview to apply edits. Importing JSON or adding/removing a block also updates it. PDF and Word use the last updated version; JSON saves current edits. Some mobile browsers open PDFs in a separate tab.</p> -->
+          <div id="cv-preview">
+            <div id="cv-preview-fallback">
+              <i class="icon-pdf" style="font-size: 48px;" aria-hidden="true"></i>
+              <p style="max-width: 40%; text-align: center;">Press "Update preview" to see your PDF preview</p>
+            </div>
+            <object id="pdf-embed" type="application/pdf" aria-label="CV PDF preview">
+              <p>Your browser cannot display the preview here. Use “Open PDF preview” below.</p>
+            </object>
+          </div>
+          <div class="preview-actions"><button type="button" id="update-btn" class="btn btn-primary">Update
+              preview</button><a id="open-pdf-preview" class="btn btn-info" target="_blank" rel="noopener" hidden>Open
+              PDF preview ↗</a></div>
+          <p id="preview-status" class="preview-help" role="status" aria-live="polite"></p>
+          <p id="preview-error" class="error-text" role="alert"></p>
+        </section>
       </div>
     </div>
 
-    
-  </div>
-  <script src="./script/main.js" type="module"></script>
+    <div class="workspace letter-workspace" id="letter-workspace" hidden>
+      <!-- <div class="workspace-heading"><div><span class="eyebrow">COVER LETTER</span><h1>Tell the rest of your story.</h1><p>Edit your letter here. Save a JSON file to keep it with your CV.</p></div></div> -->
+      <div class="letter-grid">
+        <section class="letter-editor">
+          <div class="section-heading"><span>YOUR LETTER</span>
+            <h2>Write or refine</h2>
+            <p>AI-generated letters appear here too. Your edits are included when you save JSON.</p>
+          </div><label class="field-label" for="Cover-letter">Cover letter text</label>
+          <div class="flex-1">
+            <textarea id="Cover-letter" placeholder="Write your cover letter here…" style="resize: none;"></textarea>
+          </div>
+        </section>
+        <section class="letter-preview-panel">
+          <div class="preview-header">
+            <div><span class="eyebrow">YOUR DOCUMENT</span>
+              <h2>Letter preview</h2>
+            </div><span class="badge">LIVE PREVIEW</span>
+          </div>
+          <div class="letter-paper">
+            <p id="letter-preview" class="letter-placeholder">Your cover letter preview will appear here as you write.
+            </p>
+          </div>
+          <!-- <p class="preview-help">Download options export your CV. Save JSON to keep the letter and CV together.</p> -->
+        </section>
+      </div>
+    </div>
+  </main>
 </body>
 
 </html>

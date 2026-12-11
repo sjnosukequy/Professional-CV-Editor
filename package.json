@@ -1,0 +1,28 @@
+{
+  "name": "cv",
+  "version": "1.0.0",
+  "description": "Professional-CV-Editor is a powerful tool designed to help engineering professionals create, edit, and perfect their resumes. Whether you're looking for manual customization or want to leverage AI-driven assistance, this application has you covered.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "build": "node build.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sjnosukequy/Professional-CV-Editor.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/sjnosukequy/Professional-CV-Editor/issues"
+  },
+  "homepage": "https://github.com/sjnosukequy/Professional-CV-Editor#readme",
+  "dependencies": {
+    "esbuild": "^0.28.2"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true
+  }
+}

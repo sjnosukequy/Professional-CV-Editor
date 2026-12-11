@@ -33,11 +33,7 @@ export function handleImageUpload(event) {
     profileImageType = file.type;
     
     showImagePreview(file.name);
-    
-    // Update PDF if AutoUpdate function exists
-    if (typeof AutoUpdate === 'function') {
-      AutoUpdate();
-    }
+    document.dispatchEvent(new Event('profile-image-changed'));
   };
   
   reader.readAsDataURL(file);
@@ -76,11 +72,7 @@ export function removeProfileImage() {
   if (preview) preview.classList.add('hidden');
   if (removeBtn) removeBtn.classList.add('hidden');
   if (fileInput) fileInput.value = '';
-  
-  // Update PDF if AutoUpdate function exists
-  if (typeof AutoUpdate === 'function') {
-    AutoUpdate();
-  }
+  document.dispatchEvent(new Event('profile-image-changed'));
 }
 
 /**
@@ -90,27 +82,28 @@ export function removeProfileImage() {
  * @param {number} y - Current Y position
  * @returns {Object} Image dimensions and position info
  */
-export function addImageToPDF(doc, marginLeft, y) {
+export function addImageToPDF(doc, marginLeft, y, imageData = profileImageData, imageType = profileImageType) {
   let imageWidth = 0;
   let imageHeight = 0;
   
-  if (profileImageData) {
+  if (imageData) {
     try {
       const imgSize = 70; // Fixed size for profile image
       imageWidth = imgSize;
       imageHeight = imgSize;
       
       // Place image at top left with margin - higher up
-      doc.addImage(profileImageData, profileImageType || 'JPEG', marginLeft, y - 28, imageWidth, imageHeight);
+      doc.addImage(imageData, imageType || 'JPEG', marginLeft, y - 28, imageWidth, imageHeight);
     } catch (error) {
       console.error('Error adding image to PDF:', error);
+      throw error;
     }
   }
   
   return {
     width: imageWidth,
     height: imageHeight,
-    hasImage: !!profileImageData
+    hasImage: !!imageData
   };
 }
 
@@ -121,8 +114,8 @@ export function addImageToPDF(doc, marginLeft, y) {
  * @param {number} padding - Padding value
  * @returns {number} Bottom position of the image
  */
-export function getImageBottomPosition(headerStartY, imageHeight, padding) {
-  if (!profileImageData) return 0;
+export function getImageBottomPosition(headerStartY, imageHeight, padding, imageData = profileImageData) {
+  if (!imageData) return 0;
   return (headerStartY - 30) + imageHeight + padding;
 }
 
@@ -172,8 +165,8 @@ export function initializeImageHandler() {
  * Checks if profile image exists
  * @returns {boolean} True if image exists
  */
-export function hasImage() {
-  return !!profileImageData;
+export function hasImage(imageData = profileImageData) {
+  return !!imageData;
 }
 
 /**

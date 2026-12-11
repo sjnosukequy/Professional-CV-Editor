@@ -1,20 +1,4 @@
-const save_slots = 7
-let slot_data = []
-let profile_data = {
-    "name": "",
-    "email": "",
-    "phone": "",
-    "location": "",
-    "linkedin": "",
-    "linkedin_placeholder": "",
-    "github": "",
-    "github_placeholder": "",
-    "website": "",
-    "website_placeholder": "",
-    "profileImage": "",
-    "profileImageType": "",
-    "language": "",
-}
+import { slot_data, profile_data } from "./Constants/profile.js"
 
 export function mapObject_profile(obj_cv) {
     const keys = Object.keys(profile_data);
@@ -32,29 +16,6 @@ export function mapObject_cv(obj_profile, obj_cv) {
     })
     console.log("obj_cv: ", obj_cv)
     return obj_cv;
-}
-
-export function initializeProfileHandler() {
-    for (let i = 0; i < save_slots; i++) {
-        slot_data.push("")
-    }
-    const storedData = loadProfilesFromStorage();
-    const profileSelect = document.getElementById("profile-select");
-    console.log("storedData: ", !storedData, storedData)
-    if (!storedData)
-        localStorage.setItem('profileData', JSON.stringify(slot_data));
-    else
-        slot_data = storedData
-    for (let i = 0; i < save_slots; i++) {
-        const option = document.createElement("option");
-        option.value = i;
-        if (slot_data[i])
-            option.innerText = `${slot_data[i].name} - ${slot_data[i].language}`;
-        else
-            option.innerText = `${i + 1}`;
-        profileSelect.appendChild(option);
-    }
-    console.log("slot_data: ", slot_data)
 }
 
 export function deleteProfile(slot_idx) {
@@ -78,14 +39,4 @@ export function loadProfile(slot_idx) {
     document.getElementById("profile-select").value = slot_idx;
     document.getElementById("profile-label").innerText = `Profile loaded from slot ${slot_idx + 1}`;
     return slot_data[slot_idx]
-}
-
-function loadProfilesFromStorage() {
-    try {
-        return JSON.parse(localStorage.getItem('profileData'));
-    }
-    catch (e) {
-        console.error("Error loading profile data from storage:", e);
-        return null
-    }
 }

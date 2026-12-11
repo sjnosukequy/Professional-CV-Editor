@@ -465,7 +465,7 @@ function jsonReader(json) {
     }
 
     const skillsEntries = json.skills
-    if (skillsEntries.length > 0) {
+    if (skillsEntries?.length > 0) {
         const check = json.skills;
         if (check[0].skill || check[0].description) {
             children.push(
@@ -523,7 +523,7 @@ function jsonReader(json) {
     }
 
     const experienceEntries = json.experiences
-    if (experienceEntries.length > 0) {
+    if (experienceEntries?.length > 0) {
         const check = json.experiences;
         if (
             check[0].position ||
@@ -638,7 +638,7 @@ function jsonReader(json) {
     }
 
     const projectsEntries = json.projects
-    if (projectsEntries.length > 0) {
+    if (projectsEntries?.length > 0) {
         const check = json.projects;
         if (check[0].projectName || check[0].projectLink || check[0].bullets) {
             children.push(
@@ -715,7 +715,7 @@ function jsonReader(json) {
 
                     bullets.forEach(bullet => {
                         array.push(
-                             ...renderMarkdownBlocks(bullet, {}, {
+                            ...renderMarkdownBlocks(bullet, {}, {
                                 spacing: {
                                     line: ptToTwip(lineHeight + padding), // 16pt line height 
                                     lineRule: "exact", // force exact height 
@@ -734,7 +734,7 @@ function jsonReader(json) {
     }
 
     const educationEntries = json.educations
-    if (educationEntries.length > 0) {
+    if (educationEntries?.length > 0) {
         const check = json.educations;
         if (
             check[0].university ||
@@ -835,7 +835,7 @@ function jsonReader(json) {
     }
 
     const certificateEntries = json.certificates;
-    if (certificateEntries.length > 0) {
+    if (certificateEntries?.length > 0) {
         const check = json.certificates;
         if (
             check[0].certName ||
@@ -916,11 +916,10 @@ function jsonReader(json) {
             })
         }
     }
-
     return children
 }
 
-export function generateDocx(json, save = false) {
+export async function generateDocx(json, save = false) {
     const children = jsonReader(json)
     const doc = new Document({
         numbering: {
@@ -945,11 +944,16 @@ export function generateDocx(json, save = false) {
         }]
     });
 
-    if (save)
-        Packer.toBlob(doc).then(blob => {
-            const saveName = prompt("Enter a name for your save file");
-            // console.log(blob);
-            saveAs(blob, `${saveName ? saveName : "resume"}.docx`);
-            // console.log("Document created successfully");
-        });
+    try {
+        const {saveAs} = await import('../../libs/fileSaver.js');
+        if (save)
+            Packer.toBlob(doc).then(blob => {
+                const saveName = prompt("Enter a name for your save file");
+                // console.log(blob);
+                saveAs(blob, `${saveName ? saveName : "resume"}.docx`);
+                // console.log("Document created successfully");
+            });
+    } catch (e) {
+        console.error("Error generating DOCX:", e);
+    }
 }
