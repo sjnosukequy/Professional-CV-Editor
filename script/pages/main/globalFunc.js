@@ -1,4 +1,4 @@
-import CoverLetter_Type from "../../Constants/coverLetter.js";
+import CoverLetter_Type from "../../constants/coverLetter.js";
 
 let CoverLetter_Obj = { ...CoverLetter_Type };
 
@@ -22,7 +22,7 @@ export async function downloadDocx(cvJson) {
     // const cv = previewForDownload();
     if (!cvJson) return;
     try {
-        const { generateDocx } = await import("../../ExportEngines/docxHandler.js");
+        const { generateDocx } = await import("../../exportengines/docxHandler.js");
         await generateDocx(cvJson, true);
     } catch (error) {
         console.error("Word export failed:", error);
@@ -387,7 +387,7 @@ export async function updatePreview() {
     try {
         const object = await getObject();
         console.log("update preview with object", object);
-        const { generatePDF } = await import("../../ExportEngines/pdfHandler.js");
+        const { generatePDF } = await import("../../exportengines/pdfHandler.js");
         await generatePDF(object.cv);
         const error = document.getElementById("preview-error");
         if (error) error.textContent = "";

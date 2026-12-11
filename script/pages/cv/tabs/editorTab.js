@@ -1,4 +1,4 @@
-import { save_slots, slot_data } from "../../../Constants/profile.js"
+import { save_slots, slot_data } from "../../../constants/profile.js"
 import { getObject, loadHtml, updatePreview } from "../../main/globalFunc.js"
 
 function initializeProfileHandler() {

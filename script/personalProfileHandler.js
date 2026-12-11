@@ -1,4 +1,4 @@
-import { slot_data, profile_data } from "./Constants/profile.js"
+import { slot_data, profile_data } from "./constants/profile.js"
 
 export function mapObject_profile(obj_cv) {
     const keys = Object.keys(profile_data);
