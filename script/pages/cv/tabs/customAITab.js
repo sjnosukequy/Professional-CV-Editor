@@ -124,6 +124,7 @@ function enableProcessJson() {
 }
 
 export async function initializeAITab() {
+  JSONTEXTAREA.value = '';
   await loadCustomAIPrompt();
   enableCopyPromt();
   enableRetryPrompt();
